@@ -1,8 +1,8 @@
-year,factor_g_per_kwh,source,location,method
-2018,38,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
-2019,37,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
-2020,35,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
-2021,37,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
-2022,54,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
-2023,32,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
-2024,21.7,RTE Bilan électrique 2024,Key findings - text,stated in text
+year,factor_g_per_kwh,source,location,method,source_url
+2018,38.0,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g),https://assets.rte-france.com/analyse-et-donnees/2025-03/BE2024%20-%20Chapitre%20%C3%89missions.pdf
+2019,37.0,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g),https://assets.rte-france.com/analyse-et-donnees/2025-03/BE2024%20-%20Chapitre%20%C3%89missions.pdf
+2020,35.0,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g),https://assets.rte-france.com/analyse-et-donnees/2025-03/BE2024%20-%20Chapitre%20%C3%89missions.pdf
+2021,37.0,RTE Bilan électrique 2023,Emissions chapter - text,stated in text,https://analysesetdonnees.rte-france.com/bilan-electrique-2023/emissions
+2022,54.0,RTE Bilan électrique 2023,Emissions chapter - text,stated in text,https://analysesetdonnees.rte-france.com/bilan-electrique-2023/emissions
+2023,32.0,RTE Bilan électrique 2023,Emissions chapter - text,stated in text,https://analysesetdonnees.rte-france.com/bilan-electrique-2023/emissions
+2024,21.7,RTE Bilan électrique 2024,Key findings - text,stated in text,https://assets.rte-france.com/analyse-et-donnees/2025-09/BE2024%20-%20Principaux%20R%C3%A9sultats.pdf
