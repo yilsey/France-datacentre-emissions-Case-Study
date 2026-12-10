@@ -1,0 +1,8 @@
+year,factor_g_per_kwh,source,location,method
+2018,38,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
+2019,37,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
+2020,35,RTE Bilan électrique 2024,Emissions chapter - Figure 5.2,read from bar graph figure (about ±1 g)
+2021,37,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
+2022,54,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
+2023,32,RTE Bilan électrique 2023,Emissions chapter - text,stated in text
+2024,21.7,RTE Bilan électrique 2024,Key findings - text,stated in text
