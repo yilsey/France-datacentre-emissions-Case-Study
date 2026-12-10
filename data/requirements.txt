@@ -1,0 +1,4 @@
+# Required libraries and their versions
+
+pandas == 3.1.2
+openpyxl == 3.1.5
