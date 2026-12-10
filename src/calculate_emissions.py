@@ -25,7 +25,7 @@ TOTAL_ROW = "Ensemble des centres de données"
 HIGH_FACTOR = 60
 
 
-def load_sdes_table():
+def load_electricity_data():
     # SDES table starts at row 26 of sheet "Figure 1": 5 size groups + total, in GWh
     table = pd.read_excel(SDES_FILE, sheet_name="Figure 1", header=25, nrows=6, index_col=0)
     table = table.dropna(axis=1, how="all")
@@ -33,14 +33,14 @@ def load_sdes_table():
     return table
 
 
-def check_sdes_table(table):
+def check_electricity_data(table):
     # the 5 size groups must add up to the total every year
     size_groups = table.drop(index=TOTAL_ROW)
     difference = (size_groups.sum() - table.loc[TOTAL_ROW]).abs()
     assert (difference < 0.01).all(), f"size groups do not add up to the total:\n{difference}"
 
 
-def load_electricity(table):
+def get_total_electricity(table):
     # keep only the total for all data centres, as year / GWh
     electricity = table.loc[TOTAL_ROW].reset_index()
     electricity.columns = ["year", "electricity_gwh"]
@@ -48,6 +48,8 @@ def load_electricity(table):
 
 
 def calculate_emissions(electricity):
+    """Scope 2, location-based (GHG Protocol Scope 2 Guidance):
+    electricity use x grid-average emission factor, year by year."""
     rte = pd.read_csv(RTE_FILE)[["year", "factor_g_per_kwh"]]
     electricitymaps = pd.read_csv(ELECTRICITYMAPS_FILE)[["year", "factor_g_per_kwh"]]
     electricitymaps = electricitymaps.rename(columns={"factor_g_per_kwh": "factor_electricitymaps"})
@@ -82,7 +84,7 @@ def flag_unusual_changes(results, threshold=0.20):
                 print(f"FLAG: {column} changed {value:+.0%} in {year}, needs an explanation")
 
 
-def compare_with_arcep(results):
+def validate_against_published_emissions(results):
     # Arcep covers fewer sites (colocation operators only) and counts scope 1 + 2
     arcep = pd.read_csv(ARCEP_FILE)[["year", "electricity_twh", "emissions_tco2e"]]
     arcep = arcep.rename(columns={"electricity_twh": "arcep_electricity_twh",
@@ -119,10 +121,10 @@ def save_outputs(results, comparison):
 
 
 if __name__ == "__main__":
-    table = load_sdes_table()
-    check_sdes_table(table)
+    table = load_electricity_data()
+    check_electricity_data(table)
 
-    electricity = load_electricity(table)
+    electricity = get_total_electricity(table)
     results = calculate_emissions(electricity)
     check_results(results)
 
@@ -131,7 +133,7 @@ if __name__ == "__main__":
     print("\nAll structural checks passed.\n")
     flag_unusual_changes(results)
 
-    comparison = compare_with_arcep(results)
+    comparison = validate_against_published_emissions(results)
     print("\nComparison with Arcep:")
     print(comparison.round(1).to_string(index=False))
 
