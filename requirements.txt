@@ -2,3 +2,4 @@
 
 pandas == 3.1.2
 openpyxl == 3.1.5
+py -m pip show matplotlib
