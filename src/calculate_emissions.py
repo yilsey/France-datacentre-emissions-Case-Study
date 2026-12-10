@@ -1,73 +1,80 @@
-"""Estimate greenhouse gas emissions from electricity use in France's data centres, based on the open data published in RTE."""
+# Data centre emissions in France, 2018-2024
+# Scope 2, location-based: electricity use (SDES) x grid emission factor (RTE)
+# Run from the repository folder: py src/calculate_emissions.py
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 
-# Folder of the repository (one level above this src folder),
-# so the script works from any location.
+# paths relative to the repository, so the script runs on any computer
 REPO = Path(__file__).resolve().parent.parent
-SOURCE = REPO / "data" / "source"
+CALCULATION = REPO / "data" / "source" / "calculation"
+VALIDATION = REPO / "data" / "source" / "validation"
+OUTPUTS = REPO / "outputs"
 
-SDES_FILE = SOURCE / "statistiques_sdes_consommation_electricite_data_centers_2024_donnees_v2.xlsx"
-RTE_FILE = SOURCE / "rte_emission_factor.csv"
+SDES_FILE = CALCULATION / "statistiques_sdes_consommation_electricite_data_centers_2024_v2.xlsx"
+RTE_FILE = CALCULATION / "rte_emission_factor.csv"
+ELECTRICITYMAPS_FILE = VALIDATION / "Electricitymaps_carbon_intensity.csv"
+ARCEP_FILE = VALIDATION / "arcep_data_centres.csv"
 
-EXPECTED_YEARS = list(range(2018, 2025))  # 2018 to 2024
+EXPECTED_YEARS = list(range(2018, 2025))
 TOTAL_ROW = "Ensemble des centres de données"
+
+# high case: Arcep's implied scope 2 factor in 2024 (162,000 t / 2.7 TWh = 60 g CO2e/kWh)
+HIGH_FACTOR = 60
 
 
 def load_sdes_table():
-    """Read the SDES table: electricity use (GWh) by data centre size group and year."""
-    # The table starts at row 26 of the sheet "Figure 1" (header row),
-    # followed by 5 size groups and the total for all data centres.
+    # SDES table starts at row 26 of sheet "Figure 1": 5 size groups + total, in GWh
     table = pd.read_excel(SDES_FILE, sheet_name="Figure 1", header=25, nrows=6, index_col=0)
-    table = table.dropna(axis=1, how="all")  # remove empty columns
-    table.columns = table.columns.astype(int)  # years as numbers
+    table = table.dropna(axis=1, how="all")
+    table.columns = table.columns.astype(int)
     return table
 
 
 def check_sdes_table(table):
-    """Structural check: the 5 size groups must add up to the total in every year."""
+    # the 5 size groups must add up to the total every year
     size_groups = table.drop(index=TOTAL_ROW)
     difference = (size_groups.sum() - table.loc[TOTAL_ROW]).abs()
-    assert (difference < 0.01).all(), f"Size groups do not add up to the total:\n{difference}"
+    assert (difference < 0.01).all(), f"size groups do not add up to the total:\n{difference}"
 
 
 def load_electricity(table):
-    """Keep only the total row, as a simple year / GWh table."""
+    # keep only the total for all data centres, as year / GWh
     electricity = table.loc[TOTAL_ROW].reset_index()
     electricity.columns = ["year", "electricity_gwh"]
     return electricity
 
 
-def load_emission_factors():
-    """Read RTE grid emission factors (g CO2e per kWh) per year."""
-    factors = pd.read_csv(RTE_FILE)
-    return factors[["year", "factor_g_per_kwh", "method"]]
+def calculate_emissions(electricity):
+    rte = pd.read_csv(RTE_FILE)[["year", "factor_g_per_kwh"]]
+    electricitymaps = pd.read_csv(ELECTRICITYMAPS_FILE)[["year", "factor_g_per_kwh"]]
+    electricitymaps = electricitymaps.rename(columns={"factor_g_per_kwh": "factor_electricitymaps"})
 
+    results = electricity.merge(rte, on="year", how="inner")
+    results = results.merge(electricitymaps, on="year", how="left")
 
-def calculate_emissions(electricity, factors):
-    """Multiply electricity use by the grid emission factor, year by year."""
-    # Join the two tables on the year. "inner" keeps only years present in both.
-    results = electricity.merge(factors, on="year", how="inner")
-
-    # GWh x g/kWh = tonnes: 1 GWh is 1,000,000 kWh, and 1,000,000 g is 1 tonne.
+    # GWh x g/kWh = tonnes (1 GWh = 1,000,000 kWh and 1,000,000 g = 1 t)
     results["emissions_tco2e"] = results["electricity_gwh"] * results["factor_g_per_kwh"]
+
+    # sensitivity: same electricity, other emission factors
+    results["emissions_high_tco2e"] = results["electricity_gwh"] * HIGH_FACTOR
+    results["emissions_electricitymaps_tco2e"] = results["electricity_gwh"] * results["factor_electricitymaps"]
     return results
 
 
 def check_results(results):
-    """Structural checks: stop the script if the data has the wrong shape."""
-    assert results["year"].tolist() == EXPECTED_YEARS, "A year is missing or duplicated"
-    assert results.notna().all().all(), "There are empty values"
-    assert (results["electricity_gwh"] > 0).all(), "Electricity use must be positive"
-    # French grid intensity has stayed well below 100 g CO2e/kWh in recent decades (RTE).
-    assert results["factor_g_per_kwh"].between(0, 100).all(), "Emission factor out of range"
+    # structural checks: stop if the data has the wrong shape
+    assert results["year"].tolist() == EXPECTED_YEARS, "a year is missing or duplicated"
+    assert results.notna().all().all(), "there are empty values"
+    assert (results["electricity_gwh"] > 0).all(), "electricity use must be positive"
+    # French grid intensity has stayed well below 100 g CO2e/kWh in recent decades (RTE)
+    assert results["factor_g_per_kwh"].between(0, 100).all(), "emission factor out of range"
 
 
 def flag_unusual_changes(results, threshold=0.20):
-    """Plausibility check: flag year-on-year changes above 20%. These are not errors,
-    but each one needs an explanation in the findings."""
+    # plausibility check: changes above 20% are not errors, but need an explanation
     for column in ["electricity_gwh", "factor_g_per_kwh", "emissions_tco2e"]:
         change = results[column].pct_change()
         for year, value in zip(results["year"], change):
@@ -75,16 +82,58 @@ def flag_unusual_changes(results, threshold=0.20):
                 print(f"FLAG: {column} changed {value:+.0%} in {year}, needs an explanation")
 
 
+def compare_with_arcep(results):
+    # Arcep covers fewer sites (colocation operators only) and counts scope 1 + 2
+    arcep = pd.read_csv(ARCEP_FILE)[["year", "electricity_twh", "emissions_tco2e"]]
+    arcep = arcep.rename(columns={"electricity_twh": "arcep_electricity_twh",
+                                  "emissions_tco2e": "arcep_emissions_tco2e"})
+    comparison = results[["year", "electricity_gwh", "emissions_tco2e"]].merge(arcep, on="year", how="inner")
+    comparison["arcep_implied_factor_g_per_kwh"] = (
+        comparison["arcep_emissions_tco2e"] / (comparison["arcep_electricity_twh"] * 1000)
+    )
+    return comparison
+
+
+def save_outputs(results, comparison):
+    OUTPUTS.mkdir(exist_ok=True)
+    results.round(1).to_csv(OUTPUTS / "emissions_results.csv", index=False)
+    comparison.round(1).to_csv(OUTPUTS / "arcep_comparison.csv", index=False)
+
+    # chart: central estimate, sensitivity cases and Arcep's published figure, in thousand tonnes
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(results["year"], results["emissions_tco2e"] / 1000, marker="o", linewidth=2.5,
+            label="Central estimate (SDES x RTE)")
+    ax.plot(results["year"], results["emissions_electricitymaps_tco2e"] / 1000, linestyle="--",
+            label="Electricity Maps factor")
+    ax.plot(results["year"], results["emissions_high_tco2e"] / 1000, linestyle=":",
+            label=f"High case ({HIGH_FACTOR} g CO2e/kWh)")
+    ax.scatter(comparison["year"], comparison["arcep_emissions_tco2e"] / 1000, marker="s", color="black", zorder=3,
+               label="Arcep published (fewer sites, scope 1 + 2)")
+    ax.set_title("Emissions from electricity use of data centres in France")
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Thousand tonnes CO2e")
+    ax.set_ylim(bottom=0)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(OUTPUTS / "emissions_chart.png", dpi=150)
+
+
 if __name__ == "__main__":
     table = load_sdes_table()
     check_sdes_table(table)
 
     electricity = load_electricity(table)
-    factors = load_emission_factors()
-    results = calculate_emissions(electricity, factors)
+    results = calculate_emissions(electricity)
     check_results(results)
 
     columns = ["year", "electricity_gwh", "factor_g_per_kwh", "emissions_tco2e"]
     print(results[columns].round(1).to_string(index=False))
     print("\nAll structural checks passed.\n")
     flag_unusual_changes(results)
+
+    comparison = compare_with_arcep(results)
+    print("\nComparison with Arcep:")
+    print(comparison.round(1).to_string(index=False))
+
+    save_outputs(results, comparison)
+    print(f"\nResults saved in {OUTPUTS}")
