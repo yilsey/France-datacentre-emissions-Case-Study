@@ -1,0 +1,5 @@
+year,electricity_gwh,emissions_tco2e,arcep_electricity_twh,arcep_emissions_tco2e,arcep_implied_factor_g_per_kwh
+2021,3750.5,138770.3,2.0,124000,62.0
+2022,3910.4,211159.2,2.2,129000,58.6
+2023,4052.2,129669.8,2.4,145000,60.4
+2024,4339.4,94165.8,2.7,178000,65.9

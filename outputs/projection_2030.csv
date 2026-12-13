@@ -1,0 +1,5 @@
+demand_scenario,electricity_twh,factor_case,factor_g_per_kwh,emissions_tco2e
+low,10,factor of 2024,21.7,217000.0
+low,10,average factor 2018-2024,36.4,363857.1
+high,15,factor of 2024,21.7,325500.0
+high,15,average factor 2018-2024,36.4,545785.7
