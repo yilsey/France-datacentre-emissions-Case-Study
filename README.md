@@ -89,9 +89,7 @@ Quality, retrieval dates and licences of each source are in the data catalog.
 
 - Data catalog → `docs/data_catalog.md`
 - Methodology → `docs/methodology.md`
-- Findings → `docs/findings.md`
-- AI workflow → `docs/ai_workflow.md`
-- Reflection → `docs/reflection.md`
+- Findings, AI use and reflection → `docs/findings_ai_and_reflection.md`
 
 ## Licence
 
