@@ -15,6 +15,7 @@ For city inventories (GPC I.2.2), data centres are a fast-growing source whose r
 
 ## AI use
 **Context:** the tools were Python 3.12 on my own machine, with pandas, openpyxl and matplotlib; GitHub for the repository; and a chat-based AI assistant.
+I defined the work from the scope of the case study. The steps were to set the question, find and assess the sources, build the calculation, add quality control, design the charts and write the documentation.
 **AI assistance**
 
 - It checked licences and publication dates, which saved time on sources I did not know well.
