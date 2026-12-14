@@ -12,15 +12,10 @@ By 2030, with RTE's demand scenarios of 10 to 15 TWh, emissions could reach 217,
 
 For city inventories (GPC I.2.2), data centres are a fast-growing source whose result depends mainly on the grid factor, so both should always be reported together.
 
+
 ## AI use
-
-The tools were Python 3.12 on my own machine, with pandas, openpyxl and matplotlib; GitHub for the repository; and a chat-based AI assistant.
-
-I defined the work from the scope of the case study. The steps were to set the question, find and assess the sources, build the calculation, add quality control, design the charts and write the documentation.
-
+Context the tools were Python 3.12 on my own machine, with pandas, openpyxl and matplotlib; GitHub for the repository; and a chat-based AI assistant.
 **AI assistance**
-
-The assistant was most useful at the edges of the work:
 
 - It checked licences and publication dates, which saved time on sources I did not know well.
 - It produced a first draft of the script that I then reviewed, adjusted and simplified.
@@ -29,7 +24,6 @@ The assistant was most useful at the edges of the work:
 - It cleaned up wording and coherence in the documentation.
 
 **What I decided and verified**
-
 
 - The scope: France, at country level.
 - The choice of institutional sources for electricity and emission factors.
